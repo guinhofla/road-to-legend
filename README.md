@@ -6,10 +6,11 @@ O jogo inteiro é um único arquivo, `index.html`. Para jogar, abra o link do Gi
 
 ## Versão atual
 
-**v1.0 beta 109**
+**v1.0 beta 110**
 
 - Arte em todas as abas, palcos, momentos marcantes, celular e troféus
 - Efeitos sonoros e trilha sonora que muda conforme a tela
+- Banco com 284 rostos: 174 personagens com nome próprio no mundo do jogo, e cada personagem mantém o mesmo rosto para sempre
 - Agenda de 21 períodos por semana, celular com apps e modelos, Carnaval nos sambódromos, Maracanã e mega show em Copacabana
 
 ## Salvamento
