@@ -1,0 +1,17 @@
+# Road to Legend
+
+Simulador de carreira musical em português: monte sua banda ou carreira solo, ensaie, grave, faça shows, cuide da vida pessoal e chegue ao topo, do bar da esquina ao Maracanã.
+
+O jogo inteiro é um único arquivo, `index.html`. Para jogar, abra o link do GitHub Pages ou baixe o arquivo e abra no navegador.
+
+## Versão atual
+
+**v1.0 beta 109**
+
+- Arte em todas as abas, palcos, momentos marcantes, celular e troféus
+- Efeitos sonoros e trilha sonora que muda conforme a tela
+- Agenda de 21 períodos por semana, celular com apps e modelos, Carnaval nos sambódromos, Maracanã e mega show em Copacabana
+
+## Salvamento
+
+O progresso fica salvo no navegador. Use a opção de backup no jogo para exportar o save e não perder a carreira ao trocar de aparelho.
