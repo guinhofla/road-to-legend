@@ -1,0 +1,42 @@
+{
+  "name": "road-to-legend",
+  "productName": "Road to Legend",
+  "version": "0.1.0",
+  "description": "Road to Legend — simulador de carreira musical",
+  "author": "guinhofla",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "prepare-app": "node build.js",
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "javascript-obfuscator": "^4.1.1"
+  },
+  "build": {
+    "appId": "com.guinhofla.roadtolegend",
+    "productName": "Road to Legend",
+    "copyright": "© guinhofla",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "app/**"],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Road to Legend",
+      "artifactName": "Road-to-Legend-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Road-to-Legend-Portatil-${version}.exe"
+    }
+  }
+}

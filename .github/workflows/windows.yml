@@ -1,0 +1,90 @@
+name: Instalador para Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'desktop/**'
+      - '.github/workflows/windows.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-build
+  cancel-in-progress: true
+
+jobs:
+  preparar:
+    name: Embaralhar e testar o jogo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar ferramentas
+        working-directory: desktop
+        run: npm install --no-save --no-audit --no-fund --ignore-scripts javascript-obfuscator@4 playwright@1
+      - name: Embaralhar o código do jogo
+        working-directory: desktop
+        run: node build.js
+      - name: Teste rápido do jogo embaralhado
+        working-directory: desktop
+        run: |
+          npx playwright install --with-deps chromium
+          node smoke.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: desktop/app
+          retention-days: 3
+
+  windows:
+    name: Montar instalador
+    needs: preparar
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@v4
+        with:
+          name: app
+          path: desktop/app
+      - name: Definir versão
+        shell: bash
+        run: |
+          BETA=$(grep -o 'beta [0-9]\+' index.html | grep -o '[0-9]\+' | sort -n | tail -1)
+          echo "BETA=$BETA" >> "$GITHUB_ENV"
+          cd desktop && npm pkg set version="0.$BETA.${{ github.run_number }}"
+      - name: Instalar Electron
+        working-directory: desktop
+        run: npm install --no-audit --no-fund electron@33 electron-builder@25
+      - name: Montar instalador e versão portátil
+        working-directory: desktop
+        run: npx electron-builder --win nsis portable --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: road-to-legend-windows
+          path: desktop/dist/*.exe
+          retention-days: 14
+      - name: Publicar em Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: teste-beta-${{ env.BETA }}-${{ github.run_number }}
+          name: Road to Legend — beta ${{ env.BETA }} (teste para Windows)
+          prerelease: true
+          files: desktop/dist/*.exe
+          body: |
+            Versão de teste do Road to Legend para Windows.
+
+            **Road-to-Legend-Setup** instala o jogo, com atalho na área de trabalho e no menu Iniciar.
+            **Road-to-Legend-Portatil** roda sem instalar: é só dar dois cliques.
+
+            Na primeira vez, o Windows pode mostrar "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar assim mesmo**. O aviso aparece porque o instalador não tem assinatura digital paga.
+
+            F11 alterna a tela cheia. Os salvamentos ficam guardados no próprio computador.
