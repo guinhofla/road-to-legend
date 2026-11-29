@@ -6,7 +6,7 @@ O jogo inteiro é um único arquivo, `index.html`. Para jogar, abra o link do Gi
 
 ## Versão atual
 
-**v1.0 beta 117**
+**v1.0 beta 118**
 
 - Arte em todas as abas, palcos, momentos marcantes, celular e troféus
 - Cutscenes animadas para shows, estúdio, lançamentos, entrevistas, turnês, fases da carreira, certificações, contratos, Copacabana e Carnaval
@@ -14,6 +14,7 @@ O jogo inteiro é um único arquivo, `index.html`. Para jogar, abra o link do Gi
 - Efeitos sonoros e trilha sonora que muda conforme a tela
 - Metal extremo: Thrash, Death, Black, Doom, Grindcore, Black/thrash, Death/doom, Sludge/Drone e Deathcore, cada um com características próprias
 - Rostos para produtores, engenheiros, empresários, advogados, assessores e jornalistas (200 retratos)
+- Fotos de 50 instrumentos na Loja, no equipamento dos integrantes e na formação
 - Banco com 1.482 rostos, incluindo 100 de música eletrônica: 174 personagens com nome próprio no mundo do jogo, e cada personagem mantém o mesmo rosto para sempre
 - Agenda de 21 períodos por semana, celular com apps e modelos, Carnaval nos sambódromos, Maracanã e mega show em Copacabana
 
