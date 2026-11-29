@@ -6,7 +6,7 @@ O jogo inteiro é um único arquivo, `index.html`. Para jogar, abra o link do Gi
 
 ## Versão atual
 
-**v1.0 beta 120**
+**v1.0 beta 121**
 
 - Arte em todas as abas, palcos, momentos marcantes, celular e troféus
 - Cutscenes animadas para shows, estúdio, lançamentos, entrevistas, turnês, fases da carreira, certificações, contratos, Copacabana e Carnaval
