@@ -23,3 +23,6 @@ O jogo inteiro é um único arquivo, `index.html`. Para jogar, abra o link do Gi
 ## Salvamento
 
 O progresso fica salvo no navegador. Use a opção de backup no jogo para exportar o save e não perder a carreira ao trocar de aparelho.
+
+---
+Desenvolvido por **Thiago Pereira da Silva**.

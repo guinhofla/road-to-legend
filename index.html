@@ -7618,6 +7618,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .my132-l{max-height:220px;overflow:auto;font-size:.85em;opacity:.85;padding-left:22px}
 </style>`);
 
+/* ===== b133: crédito do desenvolvedor na tela inicial ===== */
+const DEV133='Thiago Pereira da Silva';
+function dev133(){try{const f=document.querySelector('.ia-foot');if(f){if(!f.querySelector('.dev133'))f.insertAdjacentHTML('beforeend',`<div class="dev133">Desenvolvido por <b>${DEV133}</b></div>`)}document.querySelectorAll('.dev133').forEach(e=>{if(!e.closest('.ia-foot'))e.remove()})}catch(e){}}
+setInterval(dev133,500);
+document.head.insertAdjacentHTML('beforeend',`<style>.ia-foot{flex-wrap:wrap!important;justify-content:center!important}.ia-foot .dev133{flex-basis:100%;order:2}.dev133{text-align:center;font-size:.8em;letter-spacing:.04em;color:rgba(255,236,200,.72);margin:6px 0 14px}.dev133 b{color:#f3c86b;font-weight:700}</style>`);
+
 
 /* Desempenho: um único redesenho por semana (antes eram ~20 camadas redesenhando) */
 const renderCore100=render;let inNext100=false;

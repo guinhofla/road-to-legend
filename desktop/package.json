@@ -3,7 +3,7 @@
   "productName": "Road to Legend",
   "version": "0.1.0",
   "description": "Road to Legend — simulador de carreira musical",
-  "author": "guinhofla",
+  "author": "Thiago Pereira da Silva",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -19,7 +19,7 @@
   "build": {
     "appId": "com.guinhofla.roadtolegend",
     "productName": "Road to Legend",
-    "copyright": "© guinhofla",
+    "copyright": "© Thiago Pereira da Silva",
     "directories": { "output": "dist", "buildResources": "build" },
     "files": ["main.js", "preload.js", "app/**"],
     "asar": true,
