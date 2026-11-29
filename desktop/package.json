@@ -21,7 +21,7 @@
     "productName": "Road to Legend",
     "copyright": "© guinhofla",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "app/**"],
+    "files": ["main.js", "preload.js", "app/**"],
     "asar": true,
     "win": {
       "icon": "build/icon.ico",

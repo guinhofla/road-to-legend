@@ -1,6 +1,29 @@
 // Road to Legend — janela do jogo para Windows
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain } = require('electron');
 const path = require('path');
+const fs = require('fs');
+const { pathToFileURL } = require('url');
+
+// pasta de músicas do jogador: Documentos/Road to Legend/Minhas músicas
+const AUDIO_EXT = /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i;
+function musicDir() {
+  const d = path.join(app.getPath('documents'), 'Road to Legend', 'Minhas músicas');
+  try { fs.mkdirSync(d, { recursive: true }); } catch (e) {}
+  return d;
+}
+function listMusic(dir, depth = 0, out = []) {
+  let items = [];
+  try { items = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
+  for (const it of items) {
+    const full = path.join(dir, it.name);
+    if (it.isDirectory() && depth < 2) listMusic(full, depth + 1, out);
+    else if (it.isFile() && AUDIO_EXT.test(it.name)) out.push({ name: it.name, url: pathToFileURL(full).href });
+    if (out.length >= 500) break;
+  }
+  return out;
+}
+ipcMain.handle('music:list', () => listMusic(musicDir()));
+ipcMain.handle('music:open', () => shell.openPath(musicDir()));
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
@@ -19,6 +42,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      preload: path.join(__dirname, 'preload.js'),
       devTools: false,
       spellcheck: false
     }
@@ -49,6 +73,6 @@ const single = app.requestSingleInstanceLock();
 if (!single) app.quit();
 else {
   app.on('second-instance', () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });
-  app.whenReady().then(createWindow);
+  app.whenReady().then(() => { musicDir(); createWindow(); });
   app.on('window-all-closed', () => app.quit());
 }

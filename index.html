@@ -7573,6 +7573,51 @@ function rqBox131(m,i){const nm=m.name.split(' ')[0];const A=activities(m)[m.pla
  if(!app.querySelector('.rq131')){const M=s.members.map((m,i)=>[m,i]).filter(([m])=>!m.hero);if(M.length)app.querySelector('.auto131')?.insertAdjacentHTML('beforeend',M.map(([m,i])=>rqBox131(m,i)).join(''))}}catch(e){console.error('r131',e)}return x}}
 document.head.insertAdjacentHTML('beforeend',`<style>.rq131{margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}.rq131 p{margin:4px 0}.rq131-a{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:8px}.rq131-a label{flex:1;min-width:150px}.rq131-a select{width:100%}.rq131-a button{white-space:nowrap}</style>`);
 
+/* ===== b132: "Minhas músicas" — o jogador usa os próprios MP3 como trilha da parte principal do jogo ===== */
+const MY132={list:[],idx:0,ord:[],cur:null,loaded:false,urls:[]};
+function myPref132(){try{return localStorage.getItem('rtl-mymus132')==='mine'}catch(e){return false}}
+function mySetPref132(on){try{localStorage.setItem('rtl-mymus132',on?'mine':'gen')}catch(e){}myShuffle132();musTick151(true);myPanel132()}
+function desk132(){return typeof window.rtlDesktop==='object'&&window.rtlDesktop&&typeof window.rtlDesktop.listMusic==='function'}
+function nice132(n){return String(n).replace(/\.[a-z0-9]+$/i,'').replace(/[_]+/g,' ').trim()}
+function myShuffle132(){const n=MY132.list.length;MY132.ord=[...Array(n).keys()].sort(()=>Math.random()-.5);MY132.idx=0}
+/* navegador: arquivos guardados no IndexedDB */
+function idb132(){return new Promise((res,rej)=>{const r=indexedDB.open('rtl-mymus132',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'name'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbAll132(){const db=await idb132();return new Promise(res=>{const q=db.transaction('f').objectStore('f').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}
+async function idbPut132(files){const db=await idb132();await new Promise(res=>{const tx=db.transaction('f','readwrite');const st=tx.objectStore('f');for(const f of files)st.put({name:f.name,blob:f});tx.oncomplete=res;tx.onerror=res})}
+async function idbClear132(){const db=await idb132();await new Promise(res=>{const tx=db.transaction('f','readwrite');tx.objectStore('f').clear();tx.oncomplete=res;tx.onerror=res})}
+async function myLoad132(){try{MY132.urls.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});MY132.urls=[];
+ if(desk132()){const L=await window.rtlDesktop.listMusic();MY132.list=(L||[]).map(x=>({name:x.name,url:x.url}))}
+ else{const L=await idbAll132();MY132.list=L.map(x=>{const u=URL.createObjectURL(x.blob);MY132.urls.push(u);return {name:x.name,url:u}})}
+ MY132.list.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));myShuffle132();MY132.loaded=true}catch(e){console.error('my132',e);MY132.list=[];MY132.loaded=true}musTick151(true);myPanel132()}
+function myCurrent132(){if(!MY132.list.length)return null;const i=MY132.ord[MY132.idx%MY132.ord.length];return MY132.list[i]||null}
+function mySkip132(){if(!MY132.list.length)return;MY132.idx=(MY132.idx+1)%MY132.list.length;if(MY132.idx===0)myShuffle132();musTick151(true)}
+/* integração com a trilha do jogo */
+{const w0=musWant151;musWant151=function(){const w=w0.apply(this,arguments);if(!w||!myPref132()||!MY132.list.length)return w;if(w!=='trilha-jogo'&&!String(w).startsWith('gen129:'))return w;
+ try{const c=MUS151.ch.find(x=>x.k===MY132.cur&&!x.dead&&x.to!==0);if(c){const d=c.el.duration;if(c.el.ended||(d&&isFinite(d)&&c.el.currentTime>d-3.5)){MY132.idx=(MY132.idx+1)%MY132.list.length;if(MY132.idx===0)myShuffle132()}}}catch(e){}
+ const t=myCurrent132();return t?'mine132:'+MY132.idx+':'+t.name:w}}
+{const m0=musStart151;musStart151=function(k,ms){if(!String(k).startsWith('mine132:'))return m0.apply(this,arguments);const t=myCurrent132();if(!t)return;MY132.cur=k;const el=new Audio(t.url);if(MY132.list.length===1)el.loop=true;const c={k,el,g:0,dead:false,xf:true};el.volume=0;el.addEventListener('error',()=>{c.dead=true;log('🎵 Não consegui tocar "'+nice132(t.name)+'". Pulando.');mySkip132()});MUS151.ch.push(c);const p=el.play();if(p&&p.catch)p.catch(()=>{c.dead=true;MUS151.cur=null;if(!MUS151.wait){MUS151.wait=true;const go=()=>{MUS151.wait=false;document.removeEventListener('pointerdown',go,true);document.removeEventListener('keydown',go,true);musTick151(true)};document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true)}});musFade151(c,1,ms||1800);myBadge132()}}
+/* faixa tocando */
+function myBadge132(){let b=document.getElementById('np132');const on=s&&myPref132()&&String(MUS151.cur||'').startsWith('mine132:');if(!on){if(b)b.remove();return}const t=myCurrent132();if(!t)return;if(!b){document.body.insertAdjacentHTML('beforeend','<div id="np132"><span class="np132-t"></span><button title="Próxima música" onclick="mySkip132()">⏭</button></div>');b=document.getElementById('np132')}const tx=b.querySelector('.np132-t');const nm='♪ '+nice132(t.name);if(tx.textContent!==nm)tx.textContent=nm}
+setInterval(myBadge132,800);
+/* painel */
+function myPanel132(){const P=document.getElementById('my132');if(!P)return;const on=myPref132(),n=MY132.list.length,dk=desk132();
+ P.querySelector('.my132-b').innerHTML=`<div class="md128-o"><button class="${on?'':'on'}" onclick="mySetPref132(0)">Gerada pelo jogo</button><button class="${on?'on':''}" onclick="mySetPref132(1)">Minhas músicas</button></div>
+ <p class="dv-muted">${dk?'Coloque arquivos MP3, M4A, OGG ou WAV na pasta <b>Documentos › Road to Legend › Minhas músicas</b>. Elas tocam em ordem aleatória na parte principal do jogo; estúdio, festivais e homenagens mantêm as trilhas próprias.':'Escolha arquivos de música do seu computador. Eles ficam guardados neste navegador e tocam em ordem aleatória na parte principal do jogo; estúdio, festivais e homenagens mantêm as trilhas próprias.'}</p>
+ <p><b>${n}</b> ${n===1?'música encontrada':'músicas encontradas'}${on&&!n?' · enquanto a lista estiver vazia, toca a trilha gerada pelo jogo':''}</p>
+ <div class="nt-acts">${dk?`<button onclick="window.rtlDesktop.openMusicFolder()">📂 Abrir pasta</button><button onclick="myLoad132()">🔄 Atualizar lista</button>`:`<button onclick="document.getElementById('my132f').click()">➕ Escolher músicas</button>${n?'<button class="ghost" onclick="myClear132()">Remover todas</button>':''}<input id="my132f" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav" multiple style="display:none" onchange="myAdd132(this.files)">`}${n&&on?'<button onclick="mySkip132()">⏭ Próxima</button>':''}</div>
+ ${n?`<details><summary>Ver lista</summary><ol class="my132-l">${MY132.list.slice(0,200).map(x=>`<li>${esc(nice132(x.name))}</li>`).join('')}</ol></details>`:''}`}
+async function myAdd132(files){const F=[...(files||[])].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|ogg|wav)$/i.test(f.name));if(!F.length)return alert('Nenhum arquivo de música reconhecido.');await idbPut132(F);await myLoad132();if(!myPref132())mySetPref132(1)}
+async function myClear132(){if(!confirm('Remover todas as músicas guardadas no jogo?'))return;await idbClear132();await myLoad132()}
+function myOpen132(){document.getElementById('my132')?.remove();document.body.insertAdjacentHTML('beforeend',`<div id="my132" class="hall128" onclick="if(event.target===this)this.remove()"><div class="hall128-c"><div class="hall128-h"><h2>🎵 Trilha do jogo</h2><button onclick="this.closest('#my132').remove()">✕</button></div><div class="my132-b"></div></div></div>`);myPanel132();if(!MY132.loaded||desk132())myLoad132()}
+{const r0=render;render=function(...a){const x=r0.apply(this,a);try{const m=document.querySelector('.navFoot96 .mus151');if(m&&!m.nextElementSibling?.classList?.contains('my132b'))m.insertAdjacentHTML('afterend','<button class="my132b" onclick="myOpen132()">🎵 Minhas músicas</button>')}catch(e){}return x}}
+setTimeout(myLoad132,1200);
+document.head.insertAdjacentHTML('beforeend',`<style>
+#np132{position:fixed;left:12px;bottom:84px;z-index:900;display:flex;align-items:center;gap:6px;max-width:min(70vw,360px);padding:6px 6px 6px 12px;border-radius:999px;background:rgba(20,12,44,.88);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);font-size:.8em;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#np132 .np132-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#np132 button{border:0;background:rgba(255,255,255,.1);color:inherit;border-radius:50%;width:28px;height:28px;flex:0 0 28px;padding:0}
+.my132-l{max-height:220px;overflow:auto;font-size:.85em;opacity:.85;padding-left:22px}
+</style>`);
+
 
 /* Desempenho: um único redesenho por semana (antes eram ~20 camadas redesenhando) */
 const renderCore100=render;let inNext100=false;
